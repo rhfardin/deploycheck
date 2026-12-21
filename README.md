@@ -7,7 +7,7 @@ Catch a missing staging binding or an empty D1 migration before running Wrangler
 ## Try it locally
 
 ```sh
-git clone https://github.com/rhfardin2/deploycheck.git
+git clone https://github.com/rhfardin/deploycheck.git
 cd deploycheck
 npm ci
 npm test
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: rhfardin2/deploycheck@v0.1.0
+      - uses: rhfardin/deploycheck@v0.1.0
         with:
           environment: staging
           strict: "true"

@@ -4,7 +4,7 @@
   "description": "Check Cloudflare Worker environments, binding drift and D1 migrations offline before deployment.",
   "type": "module",
   "license": "MIT",
-  "repository": "github:rhfardin2/deploycheck",
+  "repository": "github:rhfardin/deploycheck",
   "engines": {
     "node": ">=24.11.0"
   },
