@@ -1,0 +1,36 @@
+name: "DeployCheck by RH Fardin"
+description: Inspect local Cloudflare Worker bindings and D1 migrations
+inputs:
+  directory:
+    description: Worker directory
+    required: false
+    default: "."
+  environment:
+    description: Optional Wrangler environment
+    required: false
+    default: ""
+  strict:
+    description: Treat warnings as errors
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "24"
+    - shell: bash
+      env:
+        DIRECTORY: ${{ inputs.directory }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        set -euo pipefail
+        npm ci --ignore-scripts --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH"
+        marker="$(node -p 'crypto.randomUUID()')"
+        echo "::stop-commands::$marker"
+        trap 'echo "::$marker::"' EXIT
+        args=()
+        if [[ -n "$ENVIRONMENT" ]]; then args+=(--env "$ENVIRONMENT"); fi
+        if [[ "$STRICT" == true ]]; then args+=(--strict); fi
+        node "$GITHUB_ACTION_PATH/cli.js" "${args[@]}" -- "$DIRECTORY"

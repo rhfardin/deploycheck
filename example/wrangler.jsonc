@@ -1,0 +1,19 @@
+{
+  // Kept offline for a reproducible example.
+  "name": "example",
+  "compatibility_date": "2026-01-01",
+  "main": "worker.js",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "demo",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "demo-media" }],
+  "env": {
+    "staging": {
+      "d1_databases": [{ "binding": "DB", "database_name": "demo-preview" }],
+    },
+  },
+}

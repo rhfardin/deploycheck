@@ -1,0 +1,22 @@
+{
+  "name": "@rhfardin2/deploycheck",
+  "version": "0.1.0",
+  "description": "Check Cloudflare Worker environments, binding drift and D1 migrations offline before deployment.",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:rhfardin2/deploycheck",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "bin": {
+    "deploycheck": "./cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node cli.js"
+  },
+  "dependencies": {
+    "jsonc-parser": "^3.3.1",
+    "smol-toml": "^1.9.1"
+  }
+}
