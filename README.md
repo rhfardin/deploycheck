@@ -66,3 +66,7 @@ jobs:
 ## Contributing
 
 Add a failing example for a newly supported binding type, including a staging environment where its type changes. See [the contribution guide](CONTRIBUTING.md) and [MIT license](LICENSE).
+
+## Reading migration findings
+
+A file containing only SQL comments, whitespace or semicolons triggers `empty-migration`. The warning `migration-order` means the numeric prefixes decrease in filename order, as when `10_add.sql` sorts ahead of `2_create.sql`. Use consistent padding for new files. Check the applied migration history before changing any existing filename. This check never runs SQL.

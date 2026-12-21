@@ -73,3 +73,41 @@ test("no reads outside root", (t) =>
   assert.throws(() =>
     inspect(fixture(t, { "wrangler.json": '{"main":"../x"}' })),
   ));
+
+test("comment-only migrations and misleading numeric order", (t) => {
+  const dir = fixture(t, {
+    "wrangler.json": JSON.stringify({
+      main: "x.js",
+      compatibility_date: "2025-02-01",
+      d1_databases: [{ binding: "DB" }],
+    }),
+    "x.js": "",
+  });
+  const migrations = path.join(dir, "migrations");
+  fs.mkdirSync(migrations);
+  fs.writeFileSync(
+    path.join(migrations, "10_empty.sql"),
+    "-- todo\r\n /* later */ ;\n",
+  );
+  fs.writeFileSync(path.join(migrations, "2_real.sql"), "SELECT '-- valid';");
+  assert.deepEqual(
+    inspect(dir).findings.map((f) => [f.code, f.item]),
+    [
+      ["empty-migration", "10_empty.sql"],
+      ["migration-order", "2_real.sql"],
+    ],
+  );
+});
+test("large numeric prefixes retain their precision", (t) => {
+  const dir = fixture(t, {
+    "wrangler.json": JSON.stringify({
+      main: "x.js",
+      compatibility_date: "2025-02-01",
+      d1_databases: [{ binding: "DB", migrations_dir: "." }],
+    }),
+    "x.js": "",
+    "9007199254740992.sql": "SELECT 1;",
+    "9007199254740993.sql": "SELECT 2;",
+  });
+  assert.deepEqual(inspect(dir).findings, []);
+});

@@ -105,6 +105,7 @@ export function inspect(directory, env, secretFile) {
       continue;
     }
     const prefixes = new Set();
+    let previousNumber;
     const files = fs
       .readdirSync(dir, { withFileTypes: true })
       .filter((f) => f.isFile() && f.name.endsWith(".sql"))
@@ -112,10 +113,18 @@ export function inspect(directory, env, secretFile) {
       .sort();
     for (const name of files) {
       const n = name.match(/^(\d+)/)?.[1];
-      if (n && prefixes.has(Number(n)))
+      if (n && prefixes.has(BigInt(n)))
         flag("duplicate-migration-number", name, "warning");
-      if (n) prefixes.add(Number(n));
-      if (!fs.readFileSync(path.join(dir, name), "utf8").trim())
+      if (n) {
+        const number = BigInt(n);
+        if (previousNumber !== undefined && number < previousNumber)
+          flag("migration-order", name, "warning");
+        previousNumber = number;
+        prefixes.add(number);
+      }
+      // Inspect leading trivia only. A quoted SQL string can itself contain comment markers.
+      const sql = fs.readFileSync(path.join(dir, name), "utf8");
+      if (!sql.replace(/^(?:[\s;]|--[^\r\n]*|\/\*[\s\S]*?\*\/)*/, ""))
         flag("empty-migration", name);
     }
     migrations.push({
